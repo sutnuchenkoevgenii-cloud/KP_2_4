@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+<div x-data="chatApp()" class="bg-white p-6 rounded shadow-md w-96">
+    <!-- Форма логіну, коли користувач не авторизований -->
+    <template x-if="!accessToken">
+        <div>
+            <h2 class="text-xl font-bold mb-4">Login</h2>
+            <input x-model="username" placeholder="Username"
+                   class="border p-2 w-full mb-2 rounded" />
+            <input x-model="password" type="password" placeholder="Password"
+                   class="border p-2 w-full mb-2 rounded" />
+            <button @click="login()" class="bg-blue-500 text-white p-2 w-full rounded">Login</button>
+            <p x-text="error" class="text-red-500 mt-2"></p>
+        </div>
+    </template>
+
+    <!-- Панель після успішного логіну -->
+    <template x-if="accessToken">
+        <div class="flex flex-col h-[550px]">
+            <h1 class="text-xl font-bold">Ви успішно авторизувались</h1>
+            <div class="mb-2 p-2 bg-gray-200 rounded text-sm break-words">
+                <span class="font-bold">Your Matrix ID:</span>
+                <span x-text="userId ? userId : 'Loading...'"></span>
+            </div>
+        </div>
+    </template>
+</div>
+
+<!-- Скрипт Alpine.js для роботи з формою -->
+<script>
+    function chatApp() {
+        return {
+            username: '',
+            password: '',
+            accessToken: '',
+            error: '',
+            userId: '',
+            async login() {
+                try {
+                    // Логіка авторизації
+                    const res = await fetch('https://matrix.org/_matrix/client/r0/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ type: 'm.login.password', user: this.username, password: this.password })
+                    });
+                    const data = await res.json();
+
+                    if (data.access_token) {
+                        // Успішний логін
+                        this.accessToken = data.access_token;
+                        this.userId = data.user_id;
+                        this.error = '';
+                    } else {
+                        // Якщо авторизація не вдалася
+                        this.error = 'Невірний логін або пароль';
+                    }
+                } catch (e) {
+                    // Помилка при запиті
+                    this.error = 'Помилка при логіні';
+                    console.error(e);
+                }
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
