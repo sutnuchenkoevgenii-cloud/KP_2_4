@@ -1,0 +1,17 @@
+.sidebar {
+    min-width: 250px;
+}
+
+.sidebar .room-list li {
+    padding: 8px;
+    transition: background-color 0.2s;
+}
+
+.sidebar .room-list li:hover {
+    background-color: #e0e7ff;
+}
+
+.sidebar .room-list li.active {
+    background-color: #bfdbfe;
+    font-weight: 500;
+}
